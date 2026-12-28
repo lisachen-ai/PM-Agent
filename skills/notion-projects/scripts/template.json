@@ -1,0 +1,1286 @@
+{
+ "template_version": 2,
+ "data_sources": {
+  "projects": {
+   "title": "專案資料庫",
+   "description": "一列 = 一個專案。工作、接案、個人、生活全部放在這裡，用「領域」區分。",
+   "icon": null,
+   "properties": [
+    {
+     "name": "專案名稱",
+     "type": "title"
+    },
+    {
+     "name": "任務數",
+     "type": "rollup",
+     "relation": "任務",
+     "target_property": "任務名稱",
+     "function": "count"
+    },
+    {
+     "name": "構想摘要",
+     "type": "rich_text"
+    },
+    {
+     "name": "專案代號",
+     "type": "rich_text"
+    },
+    {
+     "name": "進度",
+     "type": "rollup",
+     "relation": "任務",
+     "target_property": "任務進度",
+     "function": "average"
+    },
+    {
+     "name": "範圍摘要",
+     "type": "rich_text"
+    },
+    {
+     "name": "領域",
+     "type": "select",
+     "options": [
+      {
+       "name": "工作",
+       "color": "blue"
+      },
+      {
+       "name": "接案",
+       "color": "purple"
+      },
+      {
+       "name": "個人",
+       "color": "green"
+      },
+      {
+       "name": "生活",
+       "color": "orange"
+      },
+      {
+       "name": "未分類",
+       "color": "gray"
+      }
+     ]
+    },
+    {
+     "name": "任務",
+     "type": "relation",
+     "target": "tasks",
+     "dual": "所屬專案"
+    },
+    {
+     "name": "最新進度",
+     "type": "rich_text"
+    },
+    {
+     "name": "阻塞中",
+     "type": "rollup",
+     "relation": "任務",
+     "target_property": "阻塞值",
+     "function": "sum"
+    },
+    {
+     "name": "最後更新",
+     "type": "last_edited_time"
+    },
+    {
+     "name": "專案狀態",
+     "type": "select",
+     "options": [
+      {
+       "name": "規劃中",
+       "color": "gray"
+      },
+      {
+       "name": "進行中",
+       "color": "blue"
+      },
+      {
+       "name": "暫停",
+       "color": "yellow"
+      },
+      {
+       "name": "結案",
+       "color": "green"
+      },
+      {
+       "name": "構想中",
+       "color": "yellow"
+      }
+     ]
+    },
+    {
+     "name": "截止日",
+     "type": "date"
+    }
+   ]
+  },
+  "tasks": {
+   "title": "任務資料庫",
+   "description": "一列 = 一件事。上層任務掛在專案底下；子項目掛在上層任務底下，不連專案。",
+   "icon": null,
+   "properties": [
+    {
+     "name": "任務名稱",
+     "type": "title"
+    },
+    {
+     "name": "預估工時",
+     "type": "number",
+     "format": "number"
+    },
+    {
+     "name": "子項目",
+     "type": "relation",
+     "target": "tasks",
+     "dual": "上層項目"
+    },
+    {
+     "name": "專案",
+     "type": "formula",
+     "expression": "if(empty(prop(\"所屬專案\")), prop(\"上層項目\").first().prop(\"所屬專案\"), prop(\"所屬專案\"))"
+    },
+    {
+     "name": "完成日",
+     "type": "date"
+    },
+    {
+     "name": "上層項目",
+     "type": "relation_reverse",
+     "of": "子項目"
+    },
+    {
+     "name": "所屬專案",
+     "type": "relation_reverse",
+     "of": "任務"
+    },
+    {
+     "name": "備註",
+     "type": "rich_text"
+    },
+    {
+     "name": "順序",
+     "type": "number",
+     "format": "number"
+    },
+    {
+     "name": "狀態",
+     "type": "select",
+     "options": [
+      {
+       "name": "待辦",
+       "color": "gray"
+      },
+      {
+       "name": "進行中",
+       "color": "blue"
+      },
+      {
+       "name": "阻塞",
+       "color": "red"
+      },
+      {
+       "name": "完成",
+       "color": "green"
+      }
+     ]
+    },
+    {
+     "name": "任務進度",
+     "type": "formula",
+     "expression": "if(empty(prop(\"子項目\")), prop(\"完成值\"), prop(\"子項目完成率\"))"
+    },
+    {
+     "name": "PM 任務 ID",
+     "type": "rich_text"
+    },
+    {
+     "name": "優先級",
+     "type": "select",
+     "options": [
+      {
+       "name": "高",
+       "color": "red"
+      },
+      {
+       "name": "中",
+       "color": "yellow"
+      },
+      {
+       "name": "低",
+       "color": "gray"
+      }
+     ]
+    },
+    {
+     "name": "子項目完成率",
+     "type": "rollup",
+     "relation": "子項目",
+     "target_property": "完成值",
+     "function": "average"
+    },
+    {
+     "name": "截止日",
+     "type": "date"
+    },
+    {
+     "name": "完成值",
+     "type": "formula",
+     "expression": "if(prop(\"狀態\") == \"完成\", 1, 0)"
+    },
+    {
+     "name": "阻塞值",
+     "type": "formula",
+     "expression": "if(prop(\"狀態\") == \"阻塞\", 1, 0)"
+    },
+    {
+     "name": "來源",
+     "type": "select",
+     "options": [
+      {
+       "name": "journal",
+       "color": "gray"
+      },
+      {
+       "name": "PM",
+       "color": "purple"
+      },
+      {
+       "name": "手動",
+       "color": "default"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "views": [
+  {
+   "name": "已結案",
+   "data_source": "projects",
+   "placement": "database",
+   "type": "table",
+   "filter": {
+    "property": "@prop:專案狀態",
+    "select": {
+     "equals": "結案"
+    }
+   },
+   "configuration": {
+    "type": "table",
+    "properties": [
+     {
+      "property_id": "@prop:專案名稱",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:專案代號",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:領域",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:進度",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:任務數",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:最新進度",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:截止日",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:最後更新",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:任務",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:阻塞中",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:專案狀態",
+      "visible": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "依狀態",
+   "data_source": "projects",
+   "placement": "database",
+   "type": "board",
+   "configuration": {
+    "type": "board",
+    "group_by": {
+     "type": "select",
+     "property_id": "@prop:專案狀態",
+     "sort": {
+      "type": "manual"
+     },
+     "hide_empty_groups": false
+    },
+    "properties": [
+     {
+      "property_id": "@prop:專案名稱",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:專案代號",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:領域",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:進度",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:阻塞中",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:最新進度",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:任務數",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:任務",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:最後更新",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:專案狀態",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:截止日",
+      "visible": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "全部專案",
+   "data_source": "projects",
+   "placement": "database",
+   "type": "table",
+   "filter": {
+    "property": "@prop:專案狀態",
+    "select": {
+     "does_not_equal": "結案"
+    }
+   },
+   "configuration": {
+    "type": "table",
+    "properties": [
+     {
+      "property_id": "@prop:專案名稱",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:專案代號",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:領域",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:專案狀態",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:任務",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:進度",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:任務數",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:阻塞中",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:最新進度",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:截止日",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:最後更新",
+      "visible": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "專案總覽",
+   "data_source": "projects",
+   "placement": "home",
+   "type": "table",
+   "filter": {
+    "and": [
+     {
+      "property": "@prop:專案狀態",
+      "select": {
+       "does_not_equal": "結案"
+      }
+     },
+     {
+      "property": "@prop:專案狀態",
+      "select": {
+       "does_not_equal": "構想中"
+      }
+     }
+    ]
+   },
+   "sorts": [
+    {
+     "property": "@prop:進度",
+     "direction": "ascending"
+    }
+   ],
+   "configuration": {
+    "type": "table",
+    "properties": [
+     {
+      "property_id": "@prop:專案名稱",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:專案代號",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:專案狀態",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:進度",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:任務數",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:阻塞中",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:最新進度",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:截止日",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:領域",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:任務",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:最後更新",
+      "visible": false
+     }
+    ],
+    "group_by": {
+     "type": "select",
+     "property_id": "@prop:領域",
+     "sort": {
+      "type": "manual"
+     },
+     "hide_empty_groups": true
+    }
+   }
+  },
+  {
+   "name": "💡 Idea 構想區",
+   "data_source": "projects",
+   "placement": "home",
+   "type": "table",
+   "filter": {
+    "property": "@prop:專案狀態",
+    "select": {
+     "equals": "構想中"
+    }
+   },
+   "configuration": {
+    "type": "table",
+    "properties": [
+     {
+      "property_id": "@prop:專案名稱",
+      "visible": true,
+      "width": 300,
+      "wrap": true
+     },
+     {
+      "property_id": "@prop:專案代號",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:構想摘要",
+      "visible": true,
+      "width": 420,
+      "wrap": true
+     },
+     {
+      "property_id": "@prop:範圍摘要",
+      "visible": true,
+      "width": 360,
+      "wrap": true
+     },
+     {
+      "property_id": "@prop:專案狀態",
+      "visible": true,
+      "width": 110,
+      "wrap": true
+     },
+     {
+      "property_id": "@prop:領域",
+      "visible": true,
+      "width": 100,
+      "wrap": true
+     },
+     {
+      "property_id": "@prop:任務數",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:進度",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:任務",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:最新進度",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:阻塞中",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:最後更新",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:截止日",
+      "visible": false
+     }
+    ],
+    "wrap_cells": true
+   }
+  },
+  {
+   "name": "看板",
+   "data_source": "tasks",
+   "placement": "database",
+   "type": "board",
+   "sorts": [
+    {
+     "property": "@prop:順序",
+     "direction": "ascending"
+    }
+   ],
+   "quick_filters": {
+    "@prop:上層項目": {
+     "relation": {
+      "is_empty": true
+     }
+    }
+   },
+   "configuration": {
+    "type": "board",
+    "group_by": {
+     "type": "select",
+     "property_id": "@prop:狀態",
+     "sort": {
+      "type": "manual"
+     },
+     "hide_empty_groups": true
+    },
+    "properties": [
+     {
+      "property_id": "@prop:順序",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:任務名稱",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:專案",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:任務進度",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:優先級",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:截止日",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:預估工時",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:子項目",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:完成日",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:上層項目",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:所屬專案",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:備註",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:狀態",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:PM 任務 ID",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:子項目完成率",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:完成值",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:阻塞值",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:來源",
+      "visible": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "今日焦點",
+   "data_source": "tasks",
+   "placement": "home",
+   "type": "list",
+   "filter": {
+    "and": [
+     {
+      "property": "@prop:狀態",
+      "select": {
+       "does_not_equal": "完成"
+      }
+     },
+     {
+      "or": [
+       {
+        "property": "@prop:狀態",
+        "select": {
+         "equals": "進行中"
+        }
+       },
+       {
+        "property": "@prop:狀態",
+        "select": {
+         "equals": "阻塞"
+        }
+       },
+       {
+        "property": "@prop:截止日",
+        "date": {
+         "on_or_before": "today"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "sorts": [
+    {
+     "property": "@prop:優先級",
+     "direction": "ascending"
+    },
+    {
+     "property": "@prop:截止日",
+     "direction": "ascending"
+    }
+   ],
+   "configuration": {
+    "type": "list",
+    "properties": [
+     {
+      "property_id": "@prop:任務名稱",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:狀態",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:所屬專案",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:優先級",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:截止日",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:預估工時",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:子項目",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:完成日",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:上層項目",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:備註",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:任務進度",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:PM 任務 ID",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:子項目完成率",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:完成值",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:阻塞值",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:來源",
+      "visible": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "時間軸",
+   "data_source": "tasks",
+   "placement": "database",
+   "type": "timeline",
+   "configuration": {
+    "type": "timeline",
+    "date_property_id": "@prop:截止日"
+   }
+  },
+  {
+   "name": "依專案",
+   "data_source": "tasks",
+   "placement": "database",
+   "type": "table",
+   "filter": {
+    "property": "@prop:所屬專案",
+    "relation": {
+     "is_not_empty": true
+    }
+   },
+   "sorts": [
+    {
+     "property": "@prop:順序",
+     "direction": "ascending"
+    }
+   ],
+   "configuration": {
+    "type": "table",
+    "properties": [
+     {
+      "property_id": "@prop:順序",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:任務名稱",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:狀態",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:任務進度",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:優先級",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:截止日",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:子項目",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:預估工時",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:完成日",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:上層項目",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:所屬專案",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:備註",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:PM 任務 ID",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:子項目完成率",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:完成值",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:阻塞值",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:來源",
+      "visible": false
+     }
+    ],
+    "group_by": {
+     "type": "relation",
+     "property_id": "@prop:所屬專案",
+     "sort": {
+      "type": "ascending"
+     },
+     "hide_empty_groups": true
+    },
+    "subtasks": {
+     "display_mode": "show",
+     "filter_scope": "parents_and_subitems"
+    }
+   }
+  },
+  {
+   "name": "全部",
+   "data_source": "tasks",
+   "placement": "database",
+   "type": "table",
+   "sorts": [
+    {
+     "property": "@prop:順序",
+     "direction": "ascending"
+    }
+   ],
+   "configuration": {
+    "type": "table",
+    "properties": [
+     {
+      "property_id": "@prop:順序",
+      "visible": true,
+      "width": 200
+     },
+     {
+      "property_id": "@prop:任務名稱",
+      "visible": true,
+      "width": 375
+     },
+     {
+      "property_id": "@prop:專案",
+      "visible": true,
+      "width": 283
+     },
+     {
+      "property_id": "@prop:狀態",
+      "visible": true,
+      "width": 200
+     },
+     {
+      "property_id": "@prop:任務進度",
+      "visible": true,
+      "width": 200
+     },
+     {
+      "property_id": "@prop:優先級",
+      "visible": true,
+      "width": 200
+     },
+     {
+      "property_id": "@prop:截止日",
+      "visible": true,
+      "width": 200
+     },
+     {
+      "property_id": "@prop:預估工時",
+      "visible": true,
+      "width": 200
+     },
+     {
+      "property_id": "@prop:子項目",
+      "visible": true,
+      "width": 200
+     },
+     {
+      "property_id": "@prop:上層項目",
+      "visible": true,
+      "width": 200
+     },
+     {
+      "property_id": "@prop:來源",
+      "visible": true,
+      "width": 200
+     },
+     {
+      "property_id": "@prop:PM 任務 ID",
+      "visible": true,
+      "width": 200
+     },
+     {
+      "property_id": "@prop:完成日",
+      "visible": true,
+      "width": 200
+     },
+     {
+      "property_id": "@prop:備註",
+      "visible": true,
+      "width": 200
+     },
+     {
+      "property_id": "@prop:所屬專案",
+      "visible": false,
+      "width": 200
+     },
+     {
+      "property_id": "@prop:子項目完成率",
+      "visible": false,
+      "width": 200
+     },
+     {
+      "property_id": "@prop:完成值",
+      "visible": false,
+      "width": 200
+     },
+     {
+      "property_id": "@prop:阻塞值",
+      "visible": false,
+      "width": 200
+     }
+    ],
+    "group_by": {
+     "type": "relation",
+     "property_id": "@prop:所屬專案",
+     "sort": {
+      "type": "ascending"
+     },
+     "hide_empty_groups": true
+    },
+    "subtasks": {
+     "filter_scope": "parents"
+    },
+    "frozen_column_index": -1
+   }
+  },
+  {
+   "name": "子項目看板",
+   "data_source": "tasks",
+   "placement": "database",
+   "type": "board",
+   "filter": {
+    "property": "@prop:上層項目",
+    "relation": {
+     "is_not_empty": true
+    }
+   },
+   "sorts": [
+    {
+     "property": "@prop:順序",
+     "direction": "ascending"
+    }
+   ],
+   "configuration": {
+    "type": "board",
+    "group_by": {
+     "type": "select",
+     "property_id": "@prop:狀態",
+     "sort": {
+      "type": "manual"
+     },
+     "hide_empty_groups": false
+    },
+    "sub_group_by": {
+     "type": "relation",
+     "property_id": "@prop:上層項目",
+     "sort": {
+      "type": "ascending"
+     },
+     "hide_empty_groups": true
+    },
+    "properties": [
+     {
+      "property_id": "@prop:順序",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:任務名稱",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:專案",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:截止日",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:優先級",
+      "visible": true
+     },
+     {
+      "property_id": "@prop:預估工時",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:子項目",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:完成日",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:上層項目",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:所屬專案",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:備註",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:狀態",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:任務進度",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:PM 任務 ID",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:子項目完成率",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:完成值",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:阻塞值",
+      "visible": false
+     },
+     {
+      "property_id": "@prop:來源",
+      "visible": false
+     }
+    ]
+   }
+  }
+ ],
+ "home": {
+  "title": "專案管理系統",
+  "icon": {
+   "type": "emoji",
+   "emoji": "🍎"
+  },
+  "blocks": [
+   {
+    "markdown": "工作、接案、個人、生活所有專案的進度都匯總在這一頁。這是頂層頁面，底下放兩個資料庫和一頁使用說明。\n<callout icon=\"💡\" color=\"gray_bg\">\n\t這一頁只放兩個「連結檢視」（linked view）：同一份資料庫用不同篩選呈現，不另外存資料。專案進度 % 是自動算出來的，不用手填。\n</callout>"
+   },
+   {
+    "database": "projects"
+   },
+   {
+    "database": "tasks"
+   },
+   {
+    "markdown": "## 專案總覽\n<span color=\"gray\">專案資料庫 · 依「領域」分組 · 隱藏已結案 · 進度由低到高</span>"
+   },
+   {
+    "view": "專案總覽"
+   },
+   {
+    "view": "💡 Idea 構想區"
+   },
+   {
+    "markdown": "## 今日焦點\n<span color=\"gray\">任務資料庫 · 未完成，且進行中、阻塞或今天以前到期 · 先排優先級、再排截止日</span>"
+   },
+   {
+    "view": "今日焦點"
+   },
+   {
+    "guide_page": true
+   }
+  ]
+ },
+ "guide_page": {
+  "title": "使用說明",
+  "markdown": "## 兩個資料庫\n- **專案資料庫**：一列 = 一個專案。用「領域」分工作／接案／個人／生活。\n- **任務資料庫**：一列 = 一件事。上層任務填「所屬專案」；子項目只填「上層項目」，不填專案。\n## 規則\n1. 子項目不要連專案，否則專案進度會重複計算。\n2. 「專案代號」建立後不要改，同步腳本靠它找專案。\n3. 沒有歸屬專案的生活待辦，掛在「生活雜事」專案底下。\n4. 專案狀態改成「結案」後，就不會出現在首頁。\n## 進度怎麼算\n- 子項目完成 = 1，其他 = 0（完成值）。\n- 上層任務有子項目：任務進度 = 子項目完成值的平均；沒有子項目：看自己的狀態。\n- 專案進度 = 上層任務「任務進度」的平均。每個上層任務權重相同，只算一層子項目。\n## 隱藏的計算欄\n任務資料庫的「完成值」、「阻塞值」、「子項目完成率」是給專案端計算用的，不要刪。"
+ },
+ "sample": {
+  "project": {
+   "name": "範例專案（可刪除）",
+   "code": "example",
+   "domain": "個人",
+   "status": "進行中",
+   "latest": "這是 init 建立的示範專案，看完可以直接刪除。"
+  },
+  "ideas": [
+   {
+    "name": "範例構想（可刪除）",
+    "code": "example-idea",
+    "domain": "未分類",
+    "status": "構想中",
+    "summary": "這是 init 建立的示範構想：想到點子先存成構想，之後再補需求、決定要不要啟動。",
+    "scope": "示範用：只說明構想欄位的用法，不含任務；看完可以直接刪除。"
+   }
+  ],
+  "tasks": [
+   {
+    "name": "規劃範例功能",
+    "status": "進行中",
+    "priority": "高",
+    "children": [
+     {
+      "name": "列出需求",
+      "status": "完成"
+     },
+     {
+      "name": "畫流程圖",
+      "status": "進行中"
+     },
+     {
+      "name": "確認範圍",
+      "status": "待辦"
+     }
+    ]
+   },
+   {
+    "name": "串接外部服務",
+    "status": "阻塞",
+    "priority": "中",
+    "children": [
+     {
+      "name": "申請 API 金鑰",
+      "status": "阻塞"
+     },
+     {
+      "name": "寫串接測試",
+      "status": "待辦"
+     }
+    ]
+   }
+  ]
+ },
+ "manual_view_step": {"title": "手動新增視圖「{view}」", "text": "1. 打開「{view}」所屬的資料庫整頁畫面。\n2. 在上方視圖分頁最右邊按「+」（Add view / 新增視圖）。\n3. 名稱填「{view}」，類型照我接下來說明的選。\n4. 我會依模板內容一項一項告訴你篩選、排序、分組怎麼設。"},
+ "manual_steps": [
+  {
+   "id": "D1",
+   "title": "打開任務的子項目功能",
+   "text": "1. 在首頁點「任務資料庫」，進入資料庫整頁畫面。\n2. 點右上角的「···」→「More settings」→「Sub-items」，把子項目打開。\n3. 在同一個面板最下面點「Advanced settings」（進階設定）。\n4. 確認「Property」選的是「子項目」；如果是「上層項目」，點它改成「子項目」。選錯的話上下層會顛倒：小三角形會跑到子項目上。\n5. 確認母任務（例如有子項目的任務）左邊出現可以展開的小三角形（▸），展開後看得到它的子項目，就完成了。\n（如果選單文字跟這裡寫的不一樣，請截圖給我。）"
+  },
+  {
+   "id": "D2",
+   "title": "專案「進度」改成百分比＋進度條",
+   "text": "1. 回到首頁，在「專案總覽」表格找到「進度」這一欄的欄位標題。\n2. 點「進度」標題 → 「編輯屬性」（Edit property），右邊會跳出設定選單。\n3. 「數字格式」（Number format）選「百分比」（Percent）。\n4. 「小數位數」（Decimal places）選「2」。\n5. 「顯示為」（Show as）選「長條」（Bar），顏色可以自選。\n6. 關掉設定視窗，確認「進度」欄出現 % 和進度條。"
+  },
+  {
+   "id": "D3",
+   "title": "任務「任務進度」改成百分比＋進度條",
+   "text": "1. 在首頁點「任務資料庫」，進入資料庫整頁畫面。在哪個視圖改都可以，設定會套用到所有顯示這一欄的視圖。\n2. 找到「任務進度」這一欄的欄位標題，點它 → 「編輯屬性」（Edit property），右邊會跳出設定選單。\n3. 「數字格式」（Number format）選「百分比」（Percent）。\n4. 「小數位數」（Decimal places）選「2」。\n5. 「顯示為」（Show as）選「長條」（Bar）。\n6. 關掉設定視窗，確認「任務進度」欄出現 % 和進度條。"
+  }
+ ]
+}

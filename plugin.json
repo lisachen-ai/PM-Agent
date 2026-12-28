@@ -1,0 +1,8 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "pm-agent",
+  "version": "0.1.0",
+  "description": "A PM assistant from client request to acceptance: requirements, daily tracking, ideas and progress.",
+  "license": "MIT",
+  "repository": "https://github.com/lisachen-ai/PM-Agent"
+}
