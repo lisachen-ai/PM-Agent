@@ -238,5 +238,7 @@ pm-agent/
 - **不包含**：技術規格、程式開發與工程測試。
 
 ## 授權
-
 本專案採用 [MIT License](LICENSE)。
+
+## 作者
+陳心怡 Lisa Chen｜[作品集](https://www.chylisa.com)｜[English Portfolio](https://www.chylisa.com/en)
